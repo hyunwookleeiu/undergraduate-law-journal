@@ -1,0 +1,63 @@
+export type Issue = {
+  id: string;
+  volume: number;
+  number: number;
+  term: string;
+  year: number;
+  published: boolean;
+};
+
+export type Article = {
+  id: string;
+  issue_id: string;
+  slug: string;
+  kind: string;
+  title: string;
+  authors: string[];
+  abstract: string;
+  topics: string[];
+  first_page: number | null;
+  last_page: number | null;
+  pdf_path: string | null;
+  sort: number;
+  published: boolean;
+};
+
+export type Post = {
+  id: string;
+  slug: string;
+  title: string;
+  authors: string[];
+  editor: string;
+  summary: string;
+  topics: string[];
+  body: string;
+  published: boolean;
+  published_on: string | null;
+};
+
+export type Member = {
+  id: string;
+  section_id: string;
+  name: string;
+  role: string;
+  note: string;
+  sort: number;
+};
+
+export type Section = { id: string; title: string; empty_note: string; sort: number };
+
+export type Step = { title: string; when: string; detail: string };
+export type Term = { label: string; value: string };
+
+export type Settings = {
+  masthead_volume: string;
+  recruitment_term: string;
+  recruitment_open: boolean;
+  application_url: string;
+  recruitment_steps: Step[];
+  member_terms: Term[];
+  citation_name: string;
+};
+
+export type Admin = { email: string; name: string; added_at: string };
