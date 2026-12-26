@@ -6,17 +6,19 @@ import {
   type ComponentProps, type FormEvent, type ReactNode,
 } from "react";
 import type { Result } from "@/app/admin/actions";
+import Credentials from "./Credentials";
 
 type Action = (form: FormData) => Promise<Result>;
 
 /** Warns before leaving a form with unsaved changes, and reports how each save went. */
-export function Form({ action, children, className, reset, guard, confirm: question }: {
+export function Form({ action, children, className, reset, guard, busyText = "Saving…", confirm: question }: {
   action: Action;
   children: ReactNode;
   className?: string;
   /** Empty the form after a successful save (for "add" forms). */
   reset?: boolean;
   guard?: boolean;
+  busyText?: string;
   confirm?: string;
 }) {
   const [result, setResult] = useState<Result | null>(null);
@@ -58,8 +60,9 @@ export function Form({ action, children, className, reset, guard, confirm: quest
     <form className={className} onSubmit={submit} onChange={() => { dirty.current = true; setResult(null); }}>
       <fieldset disabled={busy}>{children}</fieldset>
       <p className={result && !result.ok ? "form-error" : "form-ok"} role="status">
-        {busy ? "Saving…" : result?.message}
+        {busy ? busyText : result?.message}
       </p>
+      {!busy && result?.credentials && <Credentials {...result.credentials} />}
     </form>
   );
 }

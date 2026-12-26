@@ -1,6 +1,6 @@
 -- Tables, access rules and PDF storage for the journal site.
--- Visitors can read published work. Only people listed in public.admins,
--- signed in with that Google account, can change anything.
+-- Visitors can read published work. Only people in public.admins can change anything.
+-- The next migration replaces the Google login set up here.
 
 create schema if not exists private;
 grant usage on schema private to anon, authenticated;

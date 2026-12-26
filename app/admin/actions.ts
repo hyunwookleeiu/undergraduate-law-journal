@@ -8,7 +8,13 @@ import { slugify, splitList } from "@/lib/format";
 import { serverClient } from "@/lib/supabase/server";
 import type { Step, Term } from "@/lib/types";
 
-export type Result = { ok: boolean; message: string; goTo?: string };
+export type Result = {
+  ok: boolean;
+  message: string;
+  goTo?: string;
+  /** A new account's login, shown once. */
+  credentials?: { email: string; password: string };
+};
 
 const done = (message: string, goTo?: string): Result => {
   revalidatePath("/", "layout"); // refresh every public page
@@ -261,22 +267,37 @@ export async function saveSettings(form: FormData): Promise<Result> {
   return done("Saved");
 }
 
-/* Admins */
+/* Admins. Accounts are managed by supabase/functions/admins, which holds the secret key. */
+
+type AccountReply = { ok: boolean; message?: string; email?: string; password?: string };
+
+async function manageAccount(body: Record<string, string>): Promise<AccountReply> {
+  const { db } = await requireAdmin();
+  const { data, error } = await db.functions.invoke<AccountReply>("admins", { body });
+  if (error || !data) {
+    console.error(error);
+    return { ok: false, message: "Accounts can’t be changed right now. Try again in a few minutes." };
+  }
+  return data;
+}
+
+function withLogin(reply: AccountReply, message: string): Result {
+  if (!reply.ok || !reply.email || !reply.password) return fail(reply.message ?? "That didn’t work. Try again.");
+  return { ok: true, message, credentials: { email: reply.email, password: reply.password } };
+}
 
 export async function addAdmin(form: FormData): Promise<Result> {
-  const { db } = await requireAdmin();
-  const email = text(form, "email").toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return fail("Enter a full email address.");
-  const { error } = await db.from("admins").insert({ email, name: text(form, "name") });
-  if (error) return explain(error, "That person is already an admin.");
-  return done("Admin added");
+  return withLogin(
+    await manageAccount({ action: "create", email: text(form, "email"), name: text(form, "name") }),
+    "Account created",
+  );
+}
+
+export async function resetAdmin(form: FormData): Promise<Result> {
+  return withLogin(await manageAccount({ action: "reset", user_id: text(form, "user_id") }), "Password reset");
 }
 
 export async function removeAdmin(form: FormData): Promise<Result> {
-  const { db, email: me } = await requireAdmin();
-  const email = text(form, "email");
-  if (email === me) return fail("You can’t remove yourself. Ask another admin to do it.");
-  const { data, error } = await db.from("admins").delete().eq("email", email).select("email");
-  if (error || !data?.length) return explain(error);
-  return done("Admin removed");
+  const reply = await manageAccount({ action: "remove", user_id: text(form, "user_id") });
+  return reply.ok ? { ok: true, message: "Admin removed" } : fail(reply.message ?? "That didn’t work. Try again.");
 }

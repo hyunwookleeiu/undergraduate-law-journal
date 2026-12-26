@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <div className="admin-me">
             <span className="small">{email}</span>
             <a href="/" target="_blank" rel="noreferrer">View site</a>
+            <Link href="/password">Change password</Link>
             <form action={signOut}><button className="link-button">Sign out</button></form>
           </div>
         </div>

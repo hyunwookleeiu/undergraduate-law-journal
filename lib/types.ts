@@ -60,4 +60,10 @@ export type Settings = {
   citation_name: string;
 };
 
-export type Admin = { email: string; name: string; added_at: string };
+export type Admin = {
+  user_id: string;
+  email: string;
+  name: string;
+  must_change_password: boolean;
+  added_at: string;
+};

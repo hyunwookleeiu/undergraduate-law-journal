@@ -3,7 +3,7 @@
 The site for the Undergraduate Law Journal at Indiana University ([uljiu.org](https://uljiu.org)).
 
 - **Next.js and TypeScript** for the public site and the admin area
-- **Supabase** for the database, article PDFs and Google login
+- **Supabase** for the database, article PDFs and admin accounts
 - **Vercel** for hosting
 
 Day to day, nobody needs to touch this code. Admins sign in at `/login` to publish articles and posts, edit the masthead, change recruitment dates and add or remove other admins.
@@ -18,19 +18,22 @@ Day to day, nobody needs to touch this code. Admins sign in at `/login` to publi
 4. Open **Settings > Environments > Production** and set the branch to `nextjs-rebuild`. Vercel refuses this until step 3 is done. Then promote the `nextjs-rebuild` deployment to production from **Deployments**.
 5. Note the address Vercel gives you, such as `https://your-project.vercel.app`.
 
-### 2. Google login
+### 2. First admin
 
-1. In [Google Cloud Console](https://console.cloud.google.com), create a project using the journal's Google account.
-2. Set up the OAuth consent screen: audience **External**, then publish the app. It only asks for name and email, so Google doesn't need to review it.
-3. Under **Clients**, create a **Web application** client. Add this authorized redirect URI:
-   `https://wzwqdgskfwkzwnulutxn.supabase.co/auth/v1/callback`
-4. In Supabase, open **Authentication > Sign In / Providers > Google**, turn it on, and paste in the client ID and secret.
-5. On the same page, turn **Email** off. Only Google logins count as admins, so nothing else is needed.
-6. In **Authentication > URL Configuration**, set the site URL to `https://uljiu.org` and add these redirect URLs:
-   - `https://uljiu.org/auth/callback`
-   - `https://your-project.vercel.app/auth/callback`
+Do this once. After that, admins create accounts for each other on the site.
 
-The first admin is `undergradlawjournaliu@gmail.com`. Sign in with it and add everyone else on the **Admins** page.
+1. In Supabase, open **Authentication > Sign In / Providers** and turn off **Allow new users to sign up**. Leave **Email** on.
+2. Open **Authentication > Users > Add user > Create new user**. Enter an email and password, and keep **Auto Confirm User** ticked.
+3. In the **SQL Editor**, run this with the same email:
+
+   ```sql
+   insert into public.admins (user_id, email, name, must_change_password)
+   select id, email, 'Your name', false from auth.users where email = 'you@example.com';
+   ```
+
+4. Sign in at `/login`, open **Admins**, and create an account for each board member. The site shows a temporary password once. Send it to them, and they choose their own the first time they sign in.
+
+If the only admin forgets their password, reset it in Supabase under **Authentication > Users**.
 
 ### 3. Domain
 
@@ -48,7 +51,7 @@ Merging before the domain moves would take the old site down.
 - **GitHub:** Settings > General > Transfer ownership.
 - **Supabase:** add your account to the journal's organization, then use Project Settings > General > Transfer project. Data, address and keys stay the same.
 - **Vercel:** import the repository into the journal's account, then move the domain. Nothing is stored in Vercel.
-- **Google login and the domain** belong to whichever accounts created them, so create them with the journal's account.
+- **The domain** belongs to whoever bought it, so pass on that login too.
 
 ## Working on the code
 
@@ -66,6 +69,7 @@ npm run dev
 | `app/admin` | Admin pages, with every write in `actions.ts` |
 | `app/globals.css` | Colors, type and layout |
 | `supabase/migrations` | Tables and access rules, already applied |
+| `supabase/functions/admins` | Creates, resets and removes admin accounts, already deployed |
 
 Access is enforced by row-level security in the database, not only by the pages. Public pages are cached and refresh as soon as an admin saves, so they stay up if the database is briefly unavailable.
 

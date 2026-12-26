@@ -48,5 +48,4 @@ values ('Volume III', 'Fall 2026', false,
     {"label":"Dues","value":"$10 per semester."}]',
   'Ind. U. Undergraduate L.J.');
 
--- The first admin. Sign in with this Google account, then add the others on the Admins page.
-insert into public.admins (email, name) values ('undergradlawjournaliu@gmail.com', 'Journal account');
+-- The first admin is linked by hand. See "First admin" in README.md.

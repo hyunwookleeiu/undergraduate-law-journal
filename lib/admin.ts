@@ -2,15 +2,20 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { serverClient } from "./supabase/server";
 
-/**
- * The database only shows the admins table to admins, so being able to read
- * it is the test. Row rules enforce the same thing on every write.
- */
-export async function requireAdmin() {
+/** The signed-in admin, or a redirect to the login page. Row rules enforce the same thing on every write. */
+export async function currentAdmin() {
   const db = await serverClient();
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) redirect("/login");
-  const { data } = await db.from("admins").select("email").limit(1);
-  if (!data?.length) redirect("/login?error=not-admin");
-  return { db, email: (auth.user.email ?? "").toLowerCase() };
+  const { data } = await db.from("admins").select("user_id, email, must_change_password")
+    .eq("user_id", auth.user.id).maybeSingle<{ user_id: string; email: string; must_change_password: boolean }>();
+  if (!data) redirect("/login?error=not-admin");
+  return { db, id: data.user_id, email: data.email, mustChange: data.must_change_password };
+}
+
+/** Same, but people with a temporary password have to replace it first. */
+export async function requireAdmin() {
+  const admin = await currentAdmin();
+  if (admin.mustChange) redirect("/password");
+  return admin;
 }
