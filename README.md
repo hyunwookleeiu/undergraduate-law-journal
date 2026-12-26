@@ -13,7 +13,7 @@ Day to day, nobody needs to touch this code. Admins sign in at `/login` to publi
 ### 1. Vercel
 
 1. In Vercel, choose **Add New > Project** and import this repository.
-2. Add the three environment variables listed in `.env.example`.
+2. Leave the environment variables empty. The live values are in `.env.production`.
 3. The first deployment comes from `main`, which is still the old site. Push any commit to `nextjs-rebuild` so Vercel builds that branch, and wait for the build to finish.
 4. Open **Settings > Environments > Production** and set the branch to `nextjs-rebuild`. Vercel refuses this until step 3 is done. Then promote the `nextjs-rebuild` deployment to production from **Deployments**.
 5. Note the address Vercel gives you, such as `https://your-project.vercel.app`.
@@ -47,7 +47,7 @@ Merging before the domain moves would take the old site down.
 - **Admins:** add the new board on the Admins page, then remove people who have left.
 - **GitHub:** Settings > General > Transfer ownership.
 - **Supabase:** add your account to the journal's organization, then use Project Settings > General > Transfer project. Data, address and keys stay the same.
-- **Vercel:** import the repository into the journal's account with the same environment variables, then move the domain. Nothing is stored in Vercel.
+- **Vercel:** import the repository into the journal's account, then move the domain. Nothing is stored in Vercel.
 - **Google login and the domain** belong to whichever accounts created them, so create them with the journal's account.
 
 ## Working on the code
