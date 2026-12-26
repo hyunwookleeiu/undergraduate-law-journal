@@ -14,8 +14,9 @@ Day to day, nobody needs to touch this code. Admins sign in at `/login` to publi
 
 1. In Vercel, choose **Add New > Project** and import this repository.
 2. Add the three environment variables listed in `.env.example`.
-3. Until this branch is merged, open **Settings > Environments > Production** and set the branch to `nextjs-rebuild`, then redeploy.
-4. Note the address Vercel gives you, such as `https://your-project.vercel.app`.
+3. The first deployment comes from `main`, which is still the old site. Push any commit to `nextjs-rebuild` so Vercel builds that branch, and wait for the build to finish.
+4. Open **Settings > Environments > Production** and set the branch to `nextjs-rebuild`. Vercel refuses this until step 3 is done. Then promote the `nextjs-rebuild` deployment to production from **Deployments**.
+5. Note the address Vercel gives you, such as `https://your-project.vercel.app`.
 
 ### 2. Google login
 
