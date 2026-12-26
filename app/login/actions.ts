@@ -1,6 +1,6 @@
 "use server";
 
-import type { Result } from "@/app/admin/actions";
+import type { Result } from "@/lib/action";
 import { currentAdmin } from "@/lib/admin";
 import { serverClient } from "@/lib/supabase/server";
 

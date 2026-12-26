@@ -6,7 +6,7 @@ The site for the Undergraduate Law Journal at Indiana University ([uljiu.org](ht
 - **Supabase** for the database, article PDFs and admin accounts
 - **Vercel** for hosting
 
-Day to day, nobody needs to touch this code. Admins sign in at `/login` to publish articles and posts, edit the masthead, change recruitment dates and add or remove other admins.
+Day to day, nobody needs to touch this code. Admins sign in at `/login` to publish articles and posts, edit the masthead, run applications, post announcements, track dues and spending, and add or remove other admins.
 
 ## First-time setup
 
@@ -45,6 +45,24 @@ Do this last, once the Vercel address looks right.
 
 Merging before the domain moves would take the old site down.
 
+## Applications
+
+Admins run these under **Applications**. Each cycle has its own questions, rubric and dates.
+
+- The form opens and closes by itself. Questions lock at the first application, and the rubric at the first review.
+- Everyone who is an admin when applications close is a reviewer. Scores stay hidden until applications have closed and every review is in. The database enforces this, but whoever owns the Supabase account can still read the tables directly.
+- After the review deadline, an admin can drop a reviewer who hasn't finished. This is recorded and can't be undone.
+
+### What gets deleted, and when
+
+90 days after a cycle's review deadline, a daily job deletes its PDFs, answers, email addresses, scores and comments. Applicant names and decisions stay. The date is shown on the cycle, on every application and on the form, and admins see a notice for the last 14 days. Moving the review deadline later moves the date too.
+
+The job runs from `vercel.json` on the production site only. Files that someone downloaded are not affected.
+
+## Finances
+
+Only admins can see dues and spending. Amounts are stored in cents. Ledger entries are crossed out rather than deleted, and every change records who made it. Don't store card or bank details here.
+
 ## Handing over to the next board
 
 - **Admins:** add the new board on the Admins page, then remove people who have left.
@@ -70,6 +88,7 @@ npm run dev
 | `app/globals.css` | Colors, type and layout |
 | `supabase/migrations` | Tables and access rules, already applied |
 | `supabase/functions/admins` | Creates, resets and removes admin accounts, already deployed |
+| `supabase/functions/applications` | Receives applications and deletes old ones, already deployed |
 
 Access is enforced by row-level security in the database, not only by the pages. Public pages are cached and refresh as soon as an admin saves, so they stay up if the database is briefly unavailable.
 

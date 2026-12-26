@@ -53,8 +53,6 @@ export type Term = { label: string; value: string };
 export type Settings = {
   masthead_volume: string;
   recruitment_term: string;
-  recruitment_open: boolean;
-  application_url: string;
   recruitment_steps: Step[];
   member_terms: Term[];
   citation_name: string;
@@ -66,4 +64,13 @@ export type Admin = {
   name: string;
   must_change_password: boolean;
   added_at: string;
+};
+
+export type Announcement = {
+  id: string;
+  message: string;
+  link_label: string;
+  link_url: string;
+  starts_at: string;
+  ends_at: string | null;
 };

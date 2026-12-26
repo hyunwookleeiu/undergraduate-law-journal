@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import type { Question } from "@/supabase/functions/applications/rules";
 import { publicClient } from "./supabase/public";
-import type { Article, Issue, Member, Post, Section, Settings } from "./types";
+import type { Cycle } from "./cycles";
+import type { Announcement, Article, Issue, Member, Post, Section, Settings } from "./types";
 
 type Result = PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
@@ -48,3 +50,29 @@ export const getMasthead = cache(async () => {
   ]);
   return sections.map((s) => ({ ...s, members: members.filter((m) => m.section_id === s.id) }));
 });
+
+export const getAnnouncements = cache(() =>
+  read<Announcement[]>(
+    publicClient().from("announcements").select("*").order("starts_at", { ascending: false }),
+  ),
+);
+
+const CYCLE_FIELDS = "id, title, intro, opens_at, closes_at, review_due_at, ready, returning_enabled";
+
+/** The cycle that's open now, or else the next one that will open. */
+export const getCurrentCycle = cache(async () => {
+  const now = Date.now();
+  const cycles = await read<Cycle[]>(
+    publicClient().from("application_cycles").select(CYCLE_FIELDS).order("closes_at", { ascending: true }),
+  );
+  const ahead = cycles.filter((c) => Date.parse(c.closes_at) > now);
+  const open = ahead.find((c) => Date.parse(c.opens_at) <= now);
+  const next = [...ahead].sort((a, b) => Date.parse(a.opens_at) - Date.parse(b.opens_at))[0];
+  return open ? { cycle: open, open: true } : next ? { cycle: next, open: false } : null;
+});
+
+export const getQuestions = cache((cycleId: string) =>
+  read<Question[]>(
+    publicClient().from("cycle_questions").select("*").eq("cycle_id", cycleId).order("sort", { ascending: true }),
+  ),
+);

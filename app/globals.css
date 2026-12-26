@@ -233,3 +233,41 @@ main:has(.reader) + .footer { margin-top: 0; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media print { .nav, .footer, .actions, .reader { display: none; } }
+
+/* Announcements */
+.announcements { margin-bottom: clamp(2.25rem, 5vw, 3.5rem); border-block: 1px solid var(--ink); }
+.announcements li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 2rem; padding-block: 0.95rem; }
+.announcements li + li { border-top: 1px solid var(--line); }
+.announcements p { color: var(--ink); font-weight: 500; max-width: 46rem; }
+.hero:has(.announcements) { padding-top: clamp(1.5rem, 3vw, 2.25rem); }
+
+/* Application form */
+.apply form, .receipt { max-width: 44rem; }
+.apply .lead { margin-top: 1.25rem; }
+.apply h1:focus { outline: none; }
+.apply fieldset { border: 0; padding: 0; min-width: 0; margin-top: 2.75rem; display: grid; gap: 2.25rem; }
+.intro { margin-top: 1.5rem; }
+.intro p + p { margin-top: 0.9em; }
+.question { display: grid; gap: 0.5rem; min-width: 0; }
+.question-label { font-weight: 500; color: var(--ink); font-size: 1.125rem; line-height: 1.35; }
+.question-label span { font-weight: 400; color: var(--muted); }
+.apply :is(input[type="text"], input[type="email"], select, textarea) {
+  width: 100%; border: 1px solid #8f8f8f; border-radius: 0.5rem; background: var(--paper); padding: 0.7rem 0.85rem; line-height: 1.5;
+}
+.apply textarea { resize: vertical; }
+.apply select { height: 3rem; }
+.apply [aria-invalid="true"] { border-color: #b00000; }
+.apply :is(input, select, textarea):focus-visible { outline-offset: 0; }
+.options { display: grid; gap: 0.65rem; padding-top: 0.2rem; }
+.options:focus { outline: none; }
+.option { display: flex; gap: 0.65rem; align-items: baseline; }
+.option input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: #000; translate: 0 0.15rem; }
+.returning { background: var(--band); padding: 1rem 1.15rem; border-radius: 0.5rem; }
+.ranked { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.ranked span { display: block; margin-bottom: 0.35rem; font-size: 0.9375rem; color: var(--muted); }
+.count { font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.is-over, .form-error { color: #b00000; }
+.form-error { font-size: 0.9375rem; }
+.privacy { margin-block: 2.75rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); }
+.apply form > .form-error { margin-top: 1rem; }
+.as-typed { white-space: pre-line; overflow-wrap: anywhere; }

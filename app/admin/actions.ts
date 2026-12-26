@@ -1,41 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { done, explain, fail, text, whole, type Result } from "@/lib/action";
 import { requireAdmin } from "@/lib/admin";
 import { PDF_BUCKET } from "@/lib/env";
 import { slugify, splitList } from "@/lib/format";
 import { serverClient } from "@/lib/supabase/server";
 import type { Step, Term } from "@/lib/types";
-
-export type Result = {
-  ok: boolean;
-  message: string;
-  goTo?: string;
-  /** A new account's login, shown once. */
-  credentials?: { email: string; password: string };
-};
-
-const done = (message: string, goTo?: string): Result => {
-  revalidatePath("/", "layout"); // refresh every public page
-  return { ok: true, message, goTo };
-};
-const fail = (message: string): Result => ({ ok: false, message });
-
-type DbError = { code?: string; message: string } | null;
-function explain(error: DbError, duplicate = "That already exists."): Result {
-  if (error?.code === "23505") return fail(duplicate);
-  if (error?.code === "23503") return fail("Something else still uses this, so it can’t be deleted.");
-  if (error?.code === "P0001") return fail(error.message);
-  if (error) console.error(error);
-  return fail("That didn’t save. Check the fields and try again.");
-}
-
-const text = (f: FormData, name: string) => String(f.get(name) ?? "").trim();
-const whole = (f: FormData, name: string) => {
-  const raw = text(f, name);
-  return raw === "" ? null : Number(raw);
-};
 
 type Db = Awaited<ReturnType<typeof requireAdmin>>["db"];
 async function freeSlug(db: Db, table: "articles" | "posts", title: string) {
@@ -252,12 +223,8 @@ function pairs<T>(raw: string, keys: (keyof T & string)[]): T[] {
 
 export async function saveSettings(form: FormData): Promise<Result> {
   const { db } = await requireAdmin();
-  const url = text(form, "application_url");
-  if (url && !/^https:\/\/\S+$/.test(url)) return fail("The application link has to start with https://");
   const { data, error } = await db.from("site_settings").update({
-    recruitment_open: form.get("recruitment_open") === "on",
     recruitment_term: text(form, "recruitment_term"),
-    application_url: url,
     recruitment_steps: pairs<Step>(text(form, "recruitment_steps"), ["title", "when", "detail"]),
     member_terms: pairs<Term>(text(form, "member_terms"), ["label", "value"]),
     masthead_volume: text(form, "masthead_volume"),

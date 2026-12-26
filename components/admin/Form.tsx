@@ -5,7 +5,7 @@ import {
   useEffect, useRef, useState, useTransition,
   type ComponentProps, type FormEvent, type ReactNode,
 } from "react";
-import type { Result } from "@/app/admin/actions";
+import type { Result } from "@/lib/action";
 import Credentials from "./Credentials";
 
 type Action = (form: FormData) => Promise<Result>;

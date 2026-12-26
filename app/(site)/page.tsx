@@ -1,18 +1,24 @@
 import Link from "next/link";
 import Cover from "@/components/Cover";
 import { EntryRow } from "@/components/Library";
-import { getArticles, getIssues, getPosts, getSettings } from "@/lib/data";
+import Announcements from "@/components/Announcements";
+import { getAnnouncements, getArticles, getCurrentCycle, getIssues, getPosts } from "@/lib/data";
 import { postEntry } from "@/lib/entries";
+import { longTime } from "@/lib/time";
+
+// Announcements and application dates start and stop on time, give or take five minutes.
+export const revalidate = 300;
 
 export default async function Home() {
-  const [issues, articles, posts, settings] = await Promise.all([
-    getIssues(), getArticles(), getPosts(), getSettings(),
+  const [issues, articles, posts, current, announcements] = await Promise.all([
+    getIssues(), getArticles(), getPosts(), getCurrentCycle(), getAnnouncements(),
   ]);
   const latest = issues[0];
 
   return (
     <>
       <div className="wrap hero">
+        <Announcements list={announcements} />
         <h1>Legal scholarship by undergraduates at Indiana University</h1>
         <p className="lead">
           We publish two issues a year and shorter commentary on The Docket. Students write and edit all of it.
@@ -42,12 +48,12 @@ export default async function Home() {
           <div>
             <h2>Write or edit with us</h2>
             <p>
-              {settings.recruitment_open
-                ? `Applications for ${settings.recruitment_term} are open to every IU Bloomington undergraduate, in any major.`
+              {current?.open
+                ? `Applications for ${current.cycle.title} are open until ${longTime(current.cycle.closes_at)}.`
                 : "Every IU Bloomington undergraduate can apply, in any major. No legal background needed."}
             </p>
           </div>
-          <Link className="button" href="/join">{settings.recruitment_open ? "Apply" : "How to join"}</Link>
+          <Link className="button" href={current?.open ? "/apply" : "/join"}>{current?.open ? "Apply" : "How to join"}</Link>
         </div>
       </section>
     </>

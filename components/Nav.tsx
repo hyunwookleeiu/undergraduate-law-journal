@@ -16,7 +16,7 @@ export default function Nav() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const isHere = (href: string) =>
-    path.startsWith(href) || (href === "/issues" && path.startsWith("/articles"));
+    path.startsWith(href) || (href === "/issues" && path.startsWith("/articles")) || (href === "/join" && path.startsWith("/apply"));
 
   return (
     <header className="nav">

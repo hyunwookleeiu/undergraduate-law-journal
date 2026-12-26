@@ -3,13 +3,20 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import AdminNav from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/admin";
+import { deletesAt, type AdminCycle } from "@/lib/cycles";
+import { dayOnly } from "@/lib/time";
 import { signOut } from "./actions";
 import "./admin.css";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false } };
 
+const WARN_DAYS = 14;
+
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const { email } = await requireAdmin();
+  const { db, email } = await requireAdmin();
+  const { data: cycles } = await db.from("application_cycles").select("*").order("review_due_at", { ascending: true }).returns<AdminCycle[]>();
+  const soon = new Date().getTime() + WARN_DAYS * 86400_000;
+  const ending = cycles?.filter((c) => !c.purged_at && Date.parse(deletesAt(c)) < soon) ?? [];
   return (
     <>
       <header className="admin-bar">
@@ -24,6 +31,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </div>
         <AdminNav />
       </header>
+      {ending.map((c) => (
+        <p className="warning" key={c.id} role="status">
+          <span className="wrap">
+            {c.title} applications are deleted on {dayOnly(deletesAt(c))}. <Link href={`/admin/applications/${c.id}`}>Save what you need</Link>
+          </span>
+        </p>
+      ))}
       <main className="wrap admin">{children}</main>
     </>
   );

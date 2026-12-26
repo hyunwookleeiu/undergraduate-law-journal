@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { getSettings } from "@/lib/data";
+import Link from "next/link";
+import { getCurrentCycle, getSettings } from "@/lib/data";
 import { EMAIL } from "@/lib/contact";
+import { longTime } from "@/lib/time";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Join",
@@ -16,21 +20,28 @@ const FAQ = [
 ];
 
 export default async function Join() {
-  const s = await getSettings();
+  const [s, current] = await Promise.all([getSettings(), getCurrentCycle()]);
   return (
     <div className="wrap page">
       <h1>Join the journal</h1>
       <p className="lead">You don’t need to be pre-law or have experience. You need to care about careful writing.</p>
 
       <div className="notice">
-        <p>
-          {s.recruitment_open
-            ? `Applications for ${s.recruitment_term} are open.`
-            : `Applications for ${s.recruitment_term} have closed. Email us to join the interest list for the next cycle.`}
-        </p>
-        {s.recruitment_open && s.application_url
-          ? <a className="button" href={s.application_url}>Apply</a>
-          : <a className="button" href={`mailto:${EMAIL}`}>Email us</a>}
+        {current?.open ? (
+          <>
+            <p>Applications for {current.cycle.title} are open until {longTime(current.cycle.closes_at)}.</p>
+            <Link className="button" href="/apply">Apply</Link>
+          </>
+        ) : (
+          <>
+            <p>
+              {current
+                ? `Applications for ${current.cycle.title} open ${longTime(current.cycle.opens_at)}.`
+                : "Applications are closed right now. Email us to join the interest list for the next cycle."}
+            </p>
+            <a className="button" href={`mailto:${EMAIL}`}>Email us</a>
+          </>
+        )}
       </div>
 
       <section className="split">
